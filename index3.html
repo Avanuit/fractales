@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Triangulo de trollface</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --panel: #12121a;
+      --border: #2a2a3a;
+      --accent: #5effa0;
+      --accent2: #7b61ff;
+      --text: #e8e8f0;
+      --muted: #6060a0;
+      --danger: #ff5e7b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    header span {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+    }
+
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      flex-direction: row;
+    }
+
+    canvas {
+      flex: 1;
+      display: block;
+      background: #07070e;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .hud {
+      width: 300px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      gap: 24px;
+      overflow-y: auto;
+    }
+
+    .hud-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: all 0.18s;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover { background: #1e1e2e; border-color: var(--accent2); color: var(--accent); }
+    .btn.active { background: #16201a; border-color: var(--accent); color: var(--accent); }
+    .btn.active .dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+    .btn.danger { border-color: var(--danger); color: var(--danger); }
+    .btn.danger:hover { background: #1e1015; }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+      transition: all 0.18s;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .slider-meta span:last-child { color: var(--text); }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      cursor: pointer;
+    }
+
+    input[type=range].purple::-webkit-slider-thumb { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+
+    .color-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      width: 24px; height: 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .chip:hover, .chip.selected { border-color: white; transform: scale(1.15); }
+
+    .status-row {
+      font-size: 0.65rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .status-val { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .main {
+        flex-direction: column;
+      }
+      .hud {
+        width: 100%;
+        height: 35vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-content: flex-start;
+      }
+      .hud-section {
+        flex: 1 1 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+<div class="main">
+  <canvas id="c"></canvas>
+
+  <div class="hud">
+
+    <div class="hud-section">
+      <div class="hud-label">Animación</div>
+      <div class="btn-group">
+        <button class="btn" id="btnZoom" onclick="app.toggleZoom()">
+          <span class="dot" id="dotZoom"></span> Zoom infinito
+        </button>
+        <button class="btn" id="btnLevels" onclick="app.toggleLevels()">
+          <span class="dot" id="dotLevels"></span> Evolución niveles
+        </button>
+        <button class="btn danger" onclick="app.stopAll()">
+          ✕ Detener todo
+        </button>
+      </div>
+    </div>
+
+    <div class="hud-section">
+      <div class="hud-label">Velocidad</div>
+      <div class="slider-row">
+        <div class="slider-meta"><span>Zoom</span><span id="speedZoomVal">1.0×</span></div>
+        <input type="range" id="speedZoom" min="1" max="10" step="0.5" value="3"
+               oninput="app.setZoomSpeed(this.value)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-meta"><span>Niveles</span><span id="speedLevelVal">1.0×</span></div>
+        <input type="range" class="purple" id="speedLevel" min="1" max="10" step="0.5" value="3"
+               oninput="app.setLevelSpeed(this.value)">
+      </div>
+    </div>
+
+    <div class="hud-section">
+      <div class="hud-label">Nivel manual</div>
+      <div class="slider-row">
+        <div class="slider-meta"><span>Nivel</span><span id="levelVal">5</span></div>
+        <input type="range" class="purple" id="levelSlider" min="1" max="9" step="1" value="5"
+               oninput="app.setLevel(this.value)">
+      </div>
+    </div>
+
+    <div class="hud-section">
+      <div class="hud-label">Color</div>
+      <div class="color-chips" id="chips"></div>
+    </div>
+
+    <div class="hud-section">
+      <div class="hud-label">Info</div>
+      <div class="status-row"><span>Nivel activo</span><span class="status-val" id="infoLevel">5</span></div>
+      <div class="status-row"><span>Zoom factor</span><span class="status-val" id="infoZoom">1.00</span></div>
+      <div class="status-row"><span>Triángulos</span><span class="status-val" id="infoTris">–</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="main3.js"></script>
+</body>
+</html>
